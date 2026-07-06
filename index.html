@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maison Privée - Haute Joaillerie & Maroquinerie</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Playfair+Display:ital,wght=0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-principal: #fbf9f6;
+            --texte-principal: #2c2a29;
+            --or-satin: #dfd5c6;
+            --shadow-douce: 0 10px 30px rgba(0, 0, 0, 0.03);
+            --shadow-prononcee: 0 15px 35px rgba(0, 0, 0, 0.08);
+            --police-titre: 'Playfair Display', serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-principal);
+            color: var(--texte-principal);
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* --- NAVIGATION SPA --- */
+        .page { display: none; animation: fadeIn 0.4s ease forwards; }
+        .page.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- BARRE DE NAVIGATION --- */
+        .nav-top-bar {
+            background: #ffffff;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .nav-links { display: flex; gap: 15px; align-items: center; }
+        .btn-nav {
+            background: none;
+            border: 1px solid #2c2a29;
+            padding: 8px 20px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+        }
+        .btn-nav:hover { background: #2c2a29; color: #fff; }
+        .btn-account { background: #2c2a29; color: #fff; }
+        .btn-account:hover { background: #504d4a; }
+        .btn-admin-nav { background: #bfa37a; color: white; border-color: #bfa37a; display: none; }
+        .btn-admin-nav:hover { background: #a3875f; }
+        .nav-right-buttons { display: flex; gap: 10px; align-items: center; }
+        .btn-logout { background: #cc0000; color: white; border-color: #cc0000; display: none; }
+        .btn-logout:hover { background: #aa0000; }
+
+        /* --- BOUTIQUE & SECTIONS --- */
+        header { text-align: center; padding: 4rem 2rem 2rem 2rem; }
+        header h1 {
+            font-family: var(--police-titre);
+            font-size: 3rem;
+            font-weight: 300;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        header p { font-size: 0.9rem; letter-spacing: 3px; text-transform: uppercase; color: #8c8885; }
+
+        .container { max-width: 1200px; margin: 0 auto 50px auto; padding: 0 20px; }
+        .section-title {
+            font-family: var(--police-titre);
+            font-size: 1.8rem;
+            font-weight: 300;
+            margin: 40px 0 20px 0;
+            text-align: center;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 40px;
+        }
+        .empty-message { text-align: center; color: #8c8885; font-style: italic; grid-column: 1 / -1; padding: 20px; }
+
+        /* --- CARTES PRODUITS --- */
+        .card {
+            background: #ffffff;
+            cursor: pointer;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover { transform: translateY(-5px); }
+        .card-premium { border: 2px solid #bfa37a; box-shadow: 0 0 15px rgba(191,163,122,0.3); }
+        .card-badge {
+            position: absolute; top: 15px; right: 15px;
+            background: rgba(255,255,255,0.9); padding: 4px 10px;
+            font-size: 0.65rem; font-weight: 600; text-transform: uppercase; z-index: 5;
+        }
+        .card-img-holder { width: 100%; height: 320px; background: #fafafa; }
+        .card-img-holder img { width: 100%; height: 100%; object-fit: cover; }
+        .card-body { padding: 20px; text-align: center; flex-grow: 1; display: flex; flex-direction: column; position: relative; }
+        .card-title { font-family: var(--police-titre); margin-bottom: 8px; }
+        .card-price { font-weight: 600; margin-top: auto; padding-top: 10px; }
+        
+        /* Bouton Coeur Like */
+        .btn-like {
+            position: absolute; top: 15px; left: 15px; background: rgba(255,255,255,0.9);
+            border: none; width: 32px; height: 32px; border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; cursor: pointer; font-size: 1.1rem;
+            color: #ccc; transition: all 0.2s; z-index: 5; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .btn-like.liked { color: #cc0000; }
+
+        /* --- PAGE DETAILES PRODUIT --- */
+        .product-page-container {
+            max-width: 1100px; margin: 50px auto; display: grid; grid-template-columns: 1fr 1fr; gap: 50px; padding: 0 20px;
+        }
+        .gallery-container { display: flex; flex-direction: column; gap: 15px; }
+        .main-img-view { 
+            width: 100%; height: 500px; background: #fff; border: 1px solid #eee; 
+            position: relative; display: flex; align-items: center; justify-content: center;
+        }
+        .main-img-view img { width: 100%; height: 100%; object-fit: contain; }
+        
+        .nav-arrow {
+            position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.8);
+            border: 1px solid #ddd; width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem; z-index: 5;
+        }
+        .nav-arrow:hover { background: #2c2a29; color: #fff; }
+        .arrow-left { left: 15px; }
+        .arrow-right { right: 15px; }
+
+        .thumb-bar { display: flex; gap: 10px; flex-wrap: wrap; }
+        .thumb { width: 70px; height: 70px; border: 1px solid #ddd; cursor: pointer; object-fit: cover; }
+        .thumb.active { border-color: #bfa37a; }
+        
+        .video-box { margin-top: 25px; padding-top: 25px; border-top: 1px dashed #ddd; }
+        .video-box h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; color: #777; }
+        .video-wrapper iframe { width: 100%; height: 250px; border: none; background: #000; }
+        .video-wrapper video { width: 100%; max-height: 300px; background: #000; }
+
+        .details-box h2 { font-family: var(--police-titre); font-size: 2.5rem; font-weight: 300; margin-bottom: 15px; position: relative; padding-right: 50px; }
+        .details-box .btn-like-detail { position: absolute; right: 0; top: 5px; font-size: 2rem; background: none; border: none; cursor: pointer; color: #ccc; }
+        .details-box .btn-like-detail.liked { color: #cc0000; }
+        .info-tag { display: inline-block; padding: 4px 12px; background: #eee; font-size: 0.75rem; margin-bottom: 20px; text-transform: uppercase; }
+        .product-desc { font-size: 0.95rem; line-height: 1.7; color: #555; margin-bottom: 30px; }
+        .price-large { font-size: 1.8rem; font-weight: 600; margin-bottom: 30px; }
+        .btn-vinted {
+            display: inline-block; width: 100%; text-align: center; background: #2c2a29; color: #fff;
+            padding: 15px; text-decoration: none; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 2px;
+            font-weight: 600; transition: background 0.3s;
+        }
+        .btn-vinted:hover { background: #504d4a; }
+
+        /* --- COMPTE FORMULAIRE --- */
+        .account-container { max-width: 450px; margin: 60px auto; background: #fff; padding: 30px; box-shadow: var(--shadow-douce); border-radius: 4px; }
+        .account-container h2 { font-family: var(--police-titre); text-align: center; margin-bottom: 20px; text-transform: uppercase; }
+
+        /* --- MODELES COMMUNS --- */
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; margin-bottom: 5px; color: #555; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; background: #fafafa; font-family: inherit; }
+        .form-group textarea { height: 80px; resize: vertical; }
+
+        /* --- PANNEAU ÉDITEUR --- */
+        .editor-container { max-width: 900px; margin: 40px auto; background: #ffffff; padding: 40px; border-radius: 4px; box-shadow: var(--shadow-douce); }
+        .editor-container h2 { font-family: var(--police-titre); text-align: center; margin-bottom: 30px; text-transform: uppercase; letter-spacing: 2px; }
+        .editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        
+        .multi-paste-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 15px; }
+        .paste-zone { border: 1px dashed #aaa; padding: 15px 2px; text-align: center; font-size: 0.65rem; cursor: pointer; background: #fefefe; }
+        .paste-zone.active { border-color: #bfa37a; background: #f5eae4; }
+        
+        .admin-actions { margin-top: 30px; display: flex; gap: 15px; }
+        .btn-action { flex: 1; padding: 12px; border: none; font-weight: 600; text-transform: uppercase; cursor: pointer; font-size: 0.8rem; text-align: center;}
+        .btn-save { background: #2c2a29; color: white; }
+        
+        .manage-products-section { margin-top: 40px; padding-top: 30px; border-top: 2px dashed #ddd; }
+        .manage-products-section h3 { font-family: var(--police-titre); margin-bottom: 15px; text-transform: uppercase; }
+        .manage-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #fafafa; border: 1px solid #eee; margin-bottom: 8px; }
+        .manage-btns { display: flex; gap: 10px; }
+        .btn-inline-edit { background: #bfa37a; color: white; border: none; padding: 5px 10px; cursor: pointer; font-size: 0.75rem; text-transform: uppercase; }
+        .btn-inline-del { background: #cc0000; color: white; border: none; padding: 5px 10px; cursor: pointer; font-size: 0.75rem; text-transform: uppercase; }
+
+        /* --- BOITE MAIL ADMIN --- */
+        .mailbox-section { margin-top: 40px; padding-top: 30px; border-top: 2px dashed #bfa37a; }
+        .mailbox-section h3 { font-family: var(--police-titre); margin-bottom: 15px; text-transform: uppercase; color: #2c2a29; }
+        .mail-item { background: #fffcf7; border: 1px solid #dfd5c6; padding: 15px; margin-bottom: 10px; border-left: 4px solid #bfa37a; }
+        .mail-header { display: flex; justify-content: space-between; font-size: 0.75rem; color: #777; margin-bottom: 5px; font-weight: 600; }
+        .mail-body { font-size: 0.9rem; color: #2c2a29; }
+
+        @media (max-width: 768px) {
+            .product-page-container, .editor-grid, .multi-paste-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="nav-top-bar">
+        <div class="nav-links">
+            <button class="btn-nav" onclick="naviguerVers('page-boutique')">🏛️ Boutique</button>
+            <button class="btn-nav" onclick="ouvrirPageFavoris()">💖 Mes Favoris</button>
+            <button class="btn-nav btn-admin-nav" id="admin-panel-btn" onclick="ouvrirEspaceEditeurDirect()">🛠️ Espace Éditeur</button>
+        </div>
+        <div class="nav-right-buttons">
+            <button class="btn-nav" id="account-register-btn" onclick="ouvrirConnexion('creer')">✨ Créer un compte</button>
+            <button class="btn-nav btn-account" id="account-nav-btn" onclick="ouvrirConnexion('connecter')">👤 Se connecter</button>
+            <button class="btn-nav btn-logout" id="account-logout-btn" onclick="deconnecterCompte(true)">❌ Déconnexion</button>
+        </div>
+    </div>
+
+    <div id="page-boutique" class="page active">
+        <header>
+            <h1>Maison Privée</h1>
+            <p>Collections d'Exceptions & Précision Horlogère</p>
+        </header>
+        <div class="container">
+            <h2 class="section-title">Louis Vuitton</h2>
+            <div class="grid" id="lv-grid"></div>
+
+            <h2 class="section-title">Montres Swatch</h2>
+            <div class="grid" id="swatch-grid"></div>
+        </div>
+    </div>
+
+    <div id="page-produit" class="page">
+        <div class="container">
+            <button class="btn-nav" style="margin-top: 20px;" onclick="naviguerVers('page-boutique')">← Retour aux collections</button>
+            <div class="product-page-container" id="product-detail-content"></div>
+        </div>
+    </div>
+
+    <div id="page-favoris" class="page">
+        <div class="container">
+            <header>
+                <h2>Mes Coups de Cœur</h2>
+                <p>Retrouvez ici tous les articles que vous avez aimés</p>
+            </header>
+            <div class="grid" id="favoris-grid"></div>
+        </div>
+    </div>
+
+    <div id="page-inscription" class="page">
+        <div class="account-container">
+            <h2 id="auth-title">Connexion</h2>
+            <form id="register-form" onsubmit="gererAuthentification(event)">
+                <div class="form-group">
+                    <label>Nom d'utilisateur</label>
+                    <input type="text" id="reg-name" required placeholder="Ex: Malo">
+                </div>
+                <div class="form-group">
+                    <label>Adresse Email</label>
+                    <input type="email" id="reg-email" required placeholder="Ex: malo@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <input type="password" id="reg-password" required placeholder="••••••••">
+                </div>
+                <button type="submit" id="auth-submit-btn" class="btn-nav btn-account" style="width: 100%; padding: 12px;">Se connecter</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="page-editeur" class="page">
+        <div class="editor-container">
+            <h2 id="editor-view-title">Panneau de Configuration Avancé (Malo Admin)</h2>
+            <input type="hidden" id="f-edit-id" value="">
+            
+            <div class="editor-grid">
+                <div>
+                    <div class="form-group">
+                        <label>Collection / Catégorie</label>
+                        <select id="f-cat">
+                            <option value="louis-vuitton">Louis Vuitton</option>
+                            <option value="swatch">Montres Swatch</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Nom de l'Objet (OBLIGATOIRE)</label>
+                        <input type="text" id="f-title" placeholder="Ex: Sac ou Montre">
+                    </div>
+                    <div class="form-group">
+                        <label>Description Détaillée</label>
+                        <textarea id="f-desc" placeholder="Détails du produit..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Lien URL de la Vidéo (YouTube ou direct .mp4)</label>
+                        <input type="text" id="f-video-link" placeholder="Ex: https://www.youtube.com/embed/XXXXXX">
+                    </div>
+                    <div class="form-group">
+                        <label>Lien Vinted</label>
+                        <input type="text" id="f-vinted" placeholder="https://www.vinted.fr/... ">
+                    </div>
+                </div>
+                <div>
+                    <div class="form-group">
+                        <label>Prix (€)</label>
+                        <input type="text" id="f-price" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Texte du bouton d'achat</label>
+                        <input type="text" id="f-btn-text" value="Acheter sur Vinted">
+                    </div>
+                    <div class="form-group">
+                        <label>État de l'objet</label>
+                        <select id="f-condition">
+                            <option value="Non spécifié">Non spécifié</option>
+                            <option value="Neuf avec étiquette">Neuf avec étiquette</option>
+                            <option value="Excellent état">Excellent état</option>
+                            <option value="Très bon état">Très bon état</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Badge de réduction</label>
+                        <input type="text" id="f-discount" placeholder="Ex: -10%">
+                    </div>
+                    <div class="form-group">
+                        <label>Gestion du stock</label>
+                        <input type="text" id="f-stock" value="Pièce unique">
+                    </div>
+                    <div class="form-group">
+                        <label>Design : Couleur Fond</label>
+                        <select id="f-bg">
+                            <option value="#ffffff">Fond Blanc pur</option>
+                            <option value="#f5eae4">Fond Rose Poudré</option>
+                            <option value="#dfd5c6">Fond Or Satiné</option>
+                            <option value="#e4ebe4">Fond Vert Sauge</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group" style="display:flex; gap:10px; align-items:center;">
+                <input type="checkbox" id="f-premium" style="width:auto;">
+                <label for="f-premium" style="margin:0;">Mettre en avant (Contour Premium Or)</label>
+            </div>
+
+            <label style="font-size: 0.75rem; font-weight:600; text-transform:uppercase; display:block; margin: 15px 0 5px 0;">Images de l'objet (Jusqu'à 5 photos par Copier/Coller)</label>
+            <div class="multi-paste-row">
+                <div id="p-zone-1" class="paste-zone" tabindex="0" onclick="this.focus()">Photo 1<br>[Ctrl+V]</div>
+                <div id="p-zone-2" class="paste-zone" tabindex="0" onclick="this.focus()">Photo 2<br>[Ctrl+V]</div>
+                <div id="p-zone-3" class="paste-zone" tabindex="0" onclick="this.focus()">Photo 3<br>[Ctrl+V]</div>
+                <div id="p-zone-4" class="paste-zone" tabindex="0" onclick="this.focus()">Photo 4<br>[Ctrl+V]</div>
+                <div id="p-zone-5" class="paste-zone" tabindex="0" onclick="this.focus()">Photo 5<br>[Ctrl+V]</div>
+            </div>
+
+            <div class="admin-actions">
+                <button class="btn-action btn-save" id="btn-submit-form" onclick="publierOuModifierProduit()">Enregistrer et Publier</button>
+                <button class="btn-action" style="background:#8c8885; color:white;" onclick="annulerModification()">Annuler / Vider</button>
+            </div>
+
+            <div class="mailbox-section">
+                <h3>📬 Boîte de Réception (jmorantm93@gmail.com)</h3>
+                <button class="btn-inline-del" style="margin-bottom: 15px;" onclick="viderBoiteMail()">Vider les messages</button>
+                <div id="mailbox-container"></div>
+            </div>
+
+            <div class="manage-products-section">
+                <h3>Gestion de l'inventaire existant</h3>
+                <div id="manage-list-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let produits = JSON.parse(localStorage.getItem('maison_privee_v4_items')) || [];
+        let listeLikes = JSON.parse(localStorage.getItem('maison_privee_v4_likes')) || {};
+        let boiteMails = JSON.parse(localStorage.getItem('maison_privee_v4_mails')) || [];
+        let temporaryImages = [null, null, null, null, null];
+        let currentMode = 'connecter'; 
+        let estConnecteAdmin = false;
+        
+        let currentImgIndex = 0;
+        let activeProductImages = [];
+        const placeholderImg = "https://via.placeholder.com/400x400?text=Maison+Privee";
+
+        function naviguerVers(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function ouvrirEspaceEditeurDirect() {
+            genererListeGestionInventaire();
+            afficherBoiteMails();
+            naviguerVers('page-editeur');
+        }
+
+        function ouvrirConnexion(mode) {
+            currentMode = mode;
+            if (mode === 'creer') {
+                document.getElementById('auth-title').innerText = "Créer un compte";
+                document.getElementById('auth-submit-btn').innerText = "S'inscrire";
+            } else {
+                document.getElementById('auth-title').innerText = "Connexion";
+                document.getElementById('auth-submit-btn').innerText = "Se connecter";
+            }
+            naviguerVers('page-inscription');
+        }
+
+        function verifierDroitsSession(nom, motDePasse) {
+            const adminBtn = document.getElementById('admin-panel-btn');
+            if (nom.toLowerCase().trim() === 'malo' && motDePasse === '350002907') {
+                adminBtn.style.display = 'inline-block';
+                estConnecteAdmin = true;
+                return true;
+            } else {
+                adminBtn.style.display = 'none';
+                estConnecteAdmin = false;
+                return false;
+            }
+        }
+
+        function gererAuthentification(e) {
+            e.preventDefault();
+            const nom = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const mdp = document.getElementById('reg-password').value;
+            
+            const estAdmin = verifierDroitsSession(nom, mdp);
+            
+            document.getElementById('account-nav-btn').innerText = `👤 ${nom}`;
+            document.getElementById('account-register-btn').style.display = 'none';
+            document.getElementById('account-logout-btn').style.display = 'inline-block';
+            
+            document.getElementById('reg-name').value = '';
+            document.getElementById('reg-email').value = '';
+            document.getElementById('reg-password').value = '';
+
+            if(estAdmin) {
+                alert(`Bonjour Malo. Accès Administrateur déverrouillé ! Le bouton "Espace Éditeur" est visible.`);
+                ouvrirEspaceEditeurDirect();
+            } else {
+                alert(currentMode === 'creer' ? `Compte créé avec succès ! Bienvenue ${nom}.` : `Ravi de vous revoir ${nom} !`);
+                naviguerVers('page-boutique');
+            }
+        }
+
+        function deconnecterCompte(afficherAlerte = false) {
+            document.getElementById('account-nav-btn').innerText = "👤 Se connecter";
+            document.getElementById('account-register-btn').style.display = 'inline-block';
+            document.getElementById('account-logout-btn').style.display = 'none';
+            document.getElementById('admin-panel-btn').style.display = 'none';
+            estConnecteAdmin = false;
+            
+            if (afficherAlerte) {
+                alert("Vous avez été déconnecté.");
+                naviguerVers('page-boutique');
+            }
+        }
+
+        [1, 2, 3, 4, 5].forEach(num => {
+            const zone = document.getElementById(`p-zone-${num}`);
+            zone.addEventListener('paste', function(e) {
+                const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+                for (let i = 0; i < items.length; i++) {
+                    if (items[i].type.indexOf('image') !== -1) {
+                        const blob = items[i].getAsFile();
+                        const reader = new FileReader();
+                        reader.onload = function(event) {
+                            temporaryImages[num - 1] = event.target.result;
+                            zone.innerHTML = `✅ Image ${num}`;
+                            zone.classList.add('active');
+                        };
+                        reader.readAsDataURL(blob);
+                        e.preventDefault();
+                    }
+                }
+            });
+        });
+
+        function basculerLike(id, event) {
+            if(event) event.stopPropagation();
+            listeLikes[id] = !listeLikes[id];
+            localStorage.setItem('maison_privee_v4_likes', JSON.stringify(listeLikes));
+            document.querySelectorAll(`.like-btn-${id}`).forEach(btn => {
+                if(listeLikes[id]) btn.classList.add('liked');
+                else btn.classList.remove('liked');
+            });
+            if(document.getElementById('page-favoris').classList.contains('active')) {
+                ouvrirPageFavoris();
+            }
+        }
+
+        function enregistrerClicLien(titreProduit, prixProduit) {
+            const dateAction = new Date().toLocaleString('fr-FR');
+            
+            const nouvelEmail = {
+                id: Date.now(),
+                sujet: "Bravo première vente !",
+                expediteur: "Système Boutique Vinted",
+                date: dateAction,
+                message: `Un visiteur a cliqué sur le bouton d'achat de l'article : "${titreProduit}" (${prixProduit} €). Le lien Vinted a été ouvert.`
+            };
+
+            boiteMails.unshift(nouvelEmail);
+            localStorage.setItem('maison_privee_v4_mails', JSON.stringify(boiteMails));
+
+            if (estConnecteAdmin) {
+                alert(`🎉 Bravo première vente !\n\nUn clic a été détecté sur l'article : ${titreProduit}.\nCe message a été envoyé vers jmorantm93@gmail.com (enregistré dans ton espace éditeur).`);
+            }
+        }
+
+        function afficherBoiteMails() {
+            const container = document.getElementById('mailbox-container');
+            container.innerHTML = '';
+
+            if (boiteMails.length === 0) {
+                container.innerHTML = '<p style="color:#777; font-style:italic;">Aucune notification de clic pour le moment.</p>';
+                return;
+            }
+
+            boiteMails.forEach(mail => {
+                const div = document.createElement('div');
+                div.className = 'mail-item';
+                div.innerHTML = `
+                    <div class="mail-header">
+                        <span>De : ${mail.expediteur} 📬</span>
+                        <span>${mail.date}</span>
+                    </div>
+                    <div class="mail-body">
+                        <strong>Sujet : ${mail.sujet}</strong><br>
+                        ${mail.message}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function viderBoiteMail() {
+            if(confirm("Voulez-vous supprimer tout l'historique des alertes ?")) {
+                boiteMails = [];
+                localStorage.setItem('maison_privee_v4_mails', JSON.stringify(boiteMails));
+                afficherBoiteMails();
+            }
+        }
+
+        function ouvrirPageFavoris() {
+            const grid = document.getElementById('favoris-grid');
+            grid.innerHTML = '';
+            
+            const articlesAimes = produits.filter(p => listeLikes[p.id] === true);
+            
+            if(articlesAimes.length === 0) {
+                grid.innerHTML = '<div class="empty-message">Vous n\'avez pas encore ajouté d\'objets à vos favoris.</div>';
+            } else {
+                articlesAimes.forEach(prod => {
+                    const card = document.createElement('div');
+                    card.className = `card ${prod.premium ? 'card-premium' : ''}`;
+                    card.style.backgroundColor = prod.bg;
+                    card.onclick = () => voirDetailsProduit(prod.id);
+
+                    let badgeHTML = prod.discount ? `<div class="card-badge" style="background:#f5eae4;">${prod.discount}</div>` : '';
+                    let imgSource = (prod.images && prod.images[0]) ? prod.images[0] : placeholderImg;
+
+                    card.innerHTML = `
+                        <button class="btn-like like-btn-${prod.id} liked" onclick="basculerLike(${prod.id}, event)">♥</button>
+                        ${badgeHTML}
+                        <div class="card-img-holder">
+                            <img src="${imgSource}" alt="${prod.title}">
+                        </div>
+                        <div class="card-body">
+                            <div class="card-title">${prod.title}</div>
+                            <div class="card-price">${prod.price} €</div>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            }
+            naviguerVers('page-favoris');
+        }
+
+        function publierOuModifierProduit() {
+            const editId = document.getElementById('f-edit-id').value;
+            const title = document.getElementById('f-title').value.trim();
+            const price = document.getElementById('f-price').value.trim() || "0";
+            const videoLink = document.getElementById('f-video-link').value.trim();
+            const imagesValides = temporaryImages.filter(img => img !== null);
+
+            if (!title) {
+                alert("Le titre est indispensable pour enregistrer l'objet.");
+                return;
+            }
+
+            if (editId) {
+                const idx = produits.findIndex(p => p.id == editId);
+                if (idx !== -1) {
+                    produits[idx].cat = document.getElementById('f-cat').value;
+                    produits[idx].title = title;
+                    produits[idx].price = price;
+                    produits[idx].desc = document.getElementById('f-desc').value;
+                    produits[idx].vinted = document.getElementById('f-vinted').value;
+                    produits[idx].btnText = document.getElementById('f-btn-text').value;
+                    produits[idx].condition = document.getElementById('f-condition').value;
+                    produits[idx].discount = document.getElementById('f-discount').value;
+                    produits[idx].stock = document.getElementById('f-stock').value;
+                    produits[idx].bg = document.getElementById('f-bg').value;
+                    produits[idx].premium = document.getElementById('f-premium').checked;
+                    produits[idx].video = videoLink;
+                    if(imagesValides.length > 0) produits[idx].images = imagesValides;
+                }
+            } else {
+                const nouveau = {
+                    id: Date.now(),
+                    cat: document.getElementById('f-cat').value,
+                    title: title,
+                    price: price,
+                    desc: document.getElementById('f-desc').value,
+                    video: videoLink,
+                    vinted: document.getElementById('f-vinted').value || 'https://www.vinted.fr',
+                    btnText: document.getElementById('f-btn-text').value,
+                    condition: document.getElementById('f-condition').value,
+                    discount: document.getElementById('f-discount').value,
+                    stock: document.getElementById('f-stock').value,
+                    bg: document.getElementById('f-bg').value,
+                    premium: document.getElementById('f-premium').checked,
+                    images: imagesValides.length > 0 ? imagesValides : [placeholderImg]
+                };
+                produits.push(nouveau);
+            }
+
+            sauvegarderEtActualiser();
+            annulerModification();
+            naviguerVers('page-boutique');
+        }
+
+        function preparerModification(id) {
+            const prod = produits.find(p => p.id == id);
+            if (!prod) return;
+
+            document.getElementById('editor-view-title').innerText = "📝 Modifier un produit ancien";
+            document.getElementById('btn-submit-form').innerText = "Enregistrer les modifications";
+            document.getElementById('f-edit-id').value = prod.id;
+
+            document.getElementById('f-cat').value = prod.cat;
+            document.getElementById('f-title').value = prod.title;
+            document.getElementById('f-price').value = prod.price;
+            document.getElementById('f-desc').value = prod.desc;
+            document.getElementById('f-vinted').value = prod.vinted;
+            document.getElementById('f-btn-text').value = prod.btnText;
+            document.getElementById('f-condition').value = prod.condition;
+            document.getElementById('f-discount').value = prod.discount;
+            document.getElementById('f-stock').value = prod.stock;
+            document.getElementById('f-bg').value = prod.bg;
+            document.getElementById('f-premium').checked = prod.premium;
+            document.getElementById('f-video-link').value = prod.video || '';
+            
+            window.scrollTo(0,0);
+        }
+
+        function supprimerProduitDepuisEditeur(id) {
+            if(confirm("Confirmez-vous la suppression définitive ?")) {
+                produits = produits.filter(p => p.id !== id);
+                sauvegarderEtActualiser();
+                genererListeGestionInventaire();
+            }
+        }
+
+        function annulerModification() {
+            document.getElementById('editor-view-title').innerText = "Panneau de Configuration Avancé (Malo Admin)";
+            document.getElementById('btn-submit-form').innerText = "Enregistrer et Publier";
+            document.getElementById('f-edit-id').value = "";
+            document.getElementById('f-title').value = '';
+            document.getElementById('f-desc').value = '';
+            document.getElementById('f-price').value = '';
+            document.getElementById('f-discount').value = '';
+            document.getElementById('f-video-link').value = '';
+            document.getElementById('f-premium').checked = false;
+            temporaryImages = [null, null, null, null, null];
+            document.querySelectorAll('.paste-zone').forEach((z, i) => {
+                z.classList.remove('active');
+                z.innerHTML = `Photo ${i+1}<br>[Ctrl+V]`;
+            });
+            genererListeGestionInventaire();
+        }
+
+        function genererListeGestionInventaire() {
+            const container = document.getElementById('manage-list-container');
+            container.innerHTML = '';
+            if(produits.length === 0) {
+                container.innerHTML = '<p style="color:#777; font-style:italic;">Aucun produit enregistré.</p>';
+                return;
+            }
+            produits.forEach(p => {
+                const row = document.createElement('div');
+                row.className = 'manage-item';
+                row.innerHTML = `
+                    <span><b>[${p.cat.toUpperCase()}]</b> ${p.title} - ${p.price} €</span>
+                    <div class="manage-btns">
+                        <button class="btn-inline-edit" onclick="preparerModification(${p.id})">Modifier</button>
+                        <button class="btn-inline-del" onclick="supprimerProduitDepuisEditeur(${p.id})">Supprimer</button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function genererBoutique() {
+            const lvGrid = document.getElementById('lv-grid');
+            const swatchGrid = document.getElementById('swatch-grid');
+            lvGrid.innerHTML = '';
+            swatchGrid.innerHTML = '';
+
+            const lvItems = produits.filter(p => p.cat === 'louis-vuitton');
+            const swatchItems = produits.filter(p => p.cat === 'swatch');
+
+            if(lvItems.length === 0) lvGrid.innerHTML = '<div class="empty-message">Aucun article disponible.</div>';
+            if(swatchItems.length === 0) swatchGrid.innerHTML = '<div class="empty-message">Aucun article disponible.</div>';
+
+            produits.forEach(prod => {
+                const card = document.createElement('div');
+                card.className = `card ${prod.premium ? 'card-premium' : ''}`;
+                card.style.backgroundColor = prod.bg;
+                card.onclick = () => voirDetailsProduit(prod.id);
+
+                let badgeHTML = prod.discount ? `<div class="card-badge" style="background:#f5eae4;">${prod.discount}</div>` : '';
+                let likedClass = listeLikes[prod.id] ? 'liked' : '';
+                let imgSource = (prod.images && prod.images[0]) ? prod.images[0] : placeholderImg;
+
+                card.innerHTML = `
+                    <button class="btn-like like-btn-${prod.id} ${likedClass}" onclick="basculerLike(${prod.id}, event)">♥</button>
+                    ${badgeHTML}
+                    <div class="card-img-holder">
+                        <img src="${imgSource}" alt="${prod.title}">
+                    </div>
+                    <div class="card-body">
+                        <div class="card-title">${prod.title}</div>
+                        <div class="card-price">${prod.price} €</div>
+                    </div>
+                `;
+
+                if (prod.cat === 'louis-vuitton') lvGrid.appendChild(card);
+                else swatchGrid.appendChild(card);
+            });
+        }
+
+        function voirDetailsProduit(id) {
+            const prod = produits.find(p => p.id === id);
+            if (!prod) return;
+
+            activeProductImages = (prod.images && prod.images.length > 0) ? prod.images : [placeholderImg];
+            currentImgIndex = 0;
+
+            const detailBox = document.getElementById('product-detail-content');
+            
+            let thumbsHTML = '';
+            activeProductImages.forEach((img, index) => {
+                thumbsHTML += `<img src="${img}" id="thumb-${index}" class="thumb ${index === 0 ? 'active' : ''}" onclick="changerImageDirecte(${index})">`;
+            });
+
+            let videoHTML = '';
+            if (prod.video) {
+                if (prod.video.includes('youtube.com') || prod.video.includes('youtu.be')) {
+                    videoHTML = `<div class="video-box"><h4>Présentation Vidéo</h4><div class="video-wrapper"><iframe src="${prod.video}" allowfullscreen></iframe></div></div>`;
+                } else {
+                    videoHTML = `<div class="video-box"><h4>Présentation Vidéo</h4><div class="video-wrapper"><video src="${prod.video}" controls></video></div></div>`;
+                }
+            }
+
+            let arrowsHTML = '';
+            if (activeProductImages.length > 1) {
+                arrowsHTML = `
+                    <div class="nav-arrow arrow-left" onclick="changerImageSlide(-1)">‹</div>
+                    <div class="nav-arrow arrow-right" onclick="changerImageSlide(1)">›</div>
+                `;
+            }
+
+            let likedClass = listeLikes[prod.id] ? 'liked' : '';
+
+            detailBox.innerHTML = `
+                <div class="gallery-container">
+                    <div class="main-img-view">
+                        ${arrowsHTML}
+                        <img id="main-target-img" src="${activeProductImages[0]}">
+                    </div>
+                    <div class="thumb-bar">${thumbsHTML}</div>
+                    ${videoHTML}
+                </div>
+                <div class="details-box">
+                    <h2>${prod.title} <button class="btn-like-detail like-btn-${prod.id} ${likedClass}" onclick="basculerLike(${prod.id})">♥</button></h2>
+                    <div style="display:flex; gap:10px;">
+                        <span class="info-tag">État : ${prod.condition || 'Non spécifié'}</span>
+                        <span class="info-tag" style="background: #dfd5c6;">${prod.stock || 'Pièce unique'}</span>
+                    </div>
+                    <p class="product-desc">${prod.desc || "Aucune description fournie."}</p>
+                    <div class="price-large">${prod.price} €</div>
+                    <a href="${prod.vinted || 'https://www.vinted.fr'}" target="_blank" class="btn-vinted" onclick="enregistrerClicLien('${prod.title.replace(/'/g, "\\'")}', '${prod.price}')">${prod.btnText || 'Acheter sur Vinted'}</a>
+                </div>
+            `;
+
+            naviguerVers('page-produit');
+        }
+
+        function changerImageSlide(direction) {
+            currentImgIndex += direction;
+            if (currentImgIndex >= activeProductImages.length) currentImgIndex = 0;
+            if (currentImgIndex < 0) currentImgIndex = activeProductImages.length - 1;
+            mettreAJourVisionneuse();
+        }
+
+        function changerImageDirecte(index) {
+            currentImgIndex = index;
+            mettreAJourVisionneuse();
+        }
+
+        function mettreAJourVisionneuse() {
+            document.getElementById('main-target-img').src = activeProductImages[currentImgIndex];
+            document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+            const activeThumb = document.getElementById(`thumb-${currentImgIndex}`);
+            if (activeThumb) activeThumb.classList.add('active');
+        }
+
+        function sauvegarderEtActualiser() {
+            localStorage.setItem('maison_privee_v4_items', JSON.stringify(produits));
+            genererBoutique();
+        }
+
+        genererBoutique();
+        deconnecterCompte(false);
+        
+    </script>
+</body>
+</html>
